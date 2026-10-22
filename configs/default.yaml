@@ -1,0 +1,21 @@
+# Paths are relative to the repo root.
+paths:
+  data_dir: data/COD10K
+  results_dir: results
+  sinet_repo: external/SINet-V2
+  sinet_weights: external/SINet-V2/snapshot/Net_epoch_best.pth
+
+image_size: 352        # SINet-V2 input size
+n_images: 300          # subset of the COD10K test set
+methods: [original, random, spectral, gatys]
+
+gatys:
+  size: 256
+  steps: 300
+  n_images: 200        # Gatys is slow, so it runs on a smaller subset
+
+paint:
+  feather_px: 3        # edge feathering width
+
+eval:
+  threshold: 0.5       # binarize SINet output for IoU / F / confusion matrix
