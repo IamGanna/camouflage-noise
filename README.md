@@ -1,7 +1,7 @@
 # Can Noise Hide Objects from AI?
 **Procedural Camouflage Generation vs. Deep Texture Synthesis**
 
-Term project for 2110431 Introduction to Digital Imaging / 2147329 Digital Image Processing and Vision Systems, Chulalongkorn University.
+Term project for 2110431 Introduction to Digital Imaging / 2147329 Digital Image Processings, Chulalongkorn University.
 
 We fill an object's mask with a camouflage texture built from the surrounding background, then check whether the pretrained camouflaged-object detector **SINet-V2** can still find it. Lower detection = better camouflage.
 
