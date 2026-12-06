@@ -19,11 +19,11 @@ def list_images(data_dir: str) -> list[str]:
 
 def select_subset(image_ids: list[str], n: int, seed: int = 0) -> list[str]:
     """Pick a fixed random subset so all methods are compared on the same images."""
-    if n >= len(image_ids):
-        return list(image_ids)
-    rng = np.random.default_rng(seed)
-    picked = rng.choice(len(image_ids), size=n, replace=False)
-    return [image_ids[i] for i in sorted(picked)]
+    # Shuffle once with a fixed seed and take the first n (not sorted afterwards): a smaller n is then
+    # always the start of a bigger one, so a --n 5 smoke test uses the first 5 real images, gatys gets
+    # the first gatys.n_images, and every image keeps the same position (= seed) in every run.
+    order = np.random.default_rng(seed).permutation(len(image_ids))
+    return [image_ids[i] for i in order[:n]]
 
 
 def load_pair(data_dir: str, image_id: str) -> tuple[np.ndarray, np.ndarray]:

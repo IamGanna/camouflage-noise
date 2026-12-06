@@ -38,3 +38,16 @@ Record of runs, smoke tests, and design decisions for "Can Noise Hide Objects fr
 - Data: `data/COD10K-v3`, 2026 `-CAM-` test images found, subset of 5 (Cat-1394, Caterpillar-1567, Spider-2630, Bird-3236, Mantis-4281)
 - Runtime: random about 0.05 s, spectral about 0.11 s per image (including painting)
 - Result: all 15 images saved. Visual check: the object's own pattern (e.g. the caterpillar's orange spots) is gone; spectral blends into the background better than random. skimage prints a harmless warning when a few Lab values fall outside the RGB range; they are clipped.
+
+### 2026-12-06 - First full smoke test on Colab T4 (5 images, all 4 methods)
+- Code: `scripts/run_generate.py --n 5` on Colab, T4 GPU
+- Runtime per image: random 0.03 to 0.12 s, spectral 0.08 to 0.17 s, gatys 7.2 to 7.6 s (first image 27.6 s, includes the one-time VGG-19 download)
+- Estimate for the full run: 200 gatys images x about 7.5 s = about 25 minutes; random and spectral on 300 images take under 2 minutes
+- Visual check: all methods fill the object; the caterpillar's orange spots are gone in every method. Gatys leaves some dark blobs (caterpillar). The mantis outline stays visible in every method: the background is out of focus (blurry) but the textures are sharp, so the shape stands out. Possible failure case for the analysis slide.
+- Colab notes: switching runtime type needs "Disconnect and delete runtime"; install only `pyyaml scikit-image opencv-python` so Colab's GPU torch is not replaced.
+
+### 2026-12-06 - Subset fix, results must be regenerated
+- Problem: the full run gave 305 images per method (205 for gatys). The 5 smoke-test images were not part of the 300-image subset, because `select_subset` picked a different random set for every `n`.
+- Fix in `src/data.py`: shuffle all 2026 ids once with seed 0 and take the first `n`, without sorting. A smaller `n` is now always the start of a bigger one (checked with asserts for 5, 200, 300): `--n 5` uses the first 5 real images, gatys uses the first 200, and each image keeps the same position (= seed) in every run.
+- The image order changed, so the old results do not match their seeds anymore: `results/` was deleted and generated again.
+- Other scripts (detect, eval) should take their image list from `select_subset(list_images(data_dir), n_images)`, not from the folder contents.
