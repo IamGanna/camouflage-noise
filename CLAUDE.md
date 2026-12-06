@@ -1,5 +1,7 @@
 # CLAUDE.md — Procedural Camouflage vs. Deep Texture Synthesis
 
+Agent rules (plan first, no git writes, no new dependencies): @AGENTS.MD
+
 ## Project
 Term project for **2110431 Introduction to Digital Imaging / 2147329 Digital Image Processing and Vision Systems** (Chulalongkorn University). Team of 3.
 

@@ -26,7 +26,7 @@ dist/
 build/
 .ipynb_checkpoints/
 
-# Project data / outputs (see Claude.md)
+# Project data / outputs (see CLAUDE.md)
 data/
 results/
 external/*
