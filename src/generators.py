@@ -44,8 +44,9 @@ def generate_spectral(image_lab: np.ndarray, mask: np.ndarray, bg_ring: np.ndarr
     bg_mask = _background_mask(mask, bg_ring)
     window = np.outer(np.hanning(h), np.hanning(w))
 
-    # Share one Hermitian-symmetric random phase across L, a, b to preserve
-    # cross-channel colour alignment (Galerne et al. 2011) and guarantee real output.
+    # One Hermitian-symmetric random phase, ADDED to each channel's own phase (Galerne et al. 2011).
+    # Adding (not replacing) keeps the phase differences between L, a, b, so colours stay right,
+    # and Hermitian symmetry keeps the output real.
     rng = np.random.default_rng(seed)
     white_noise = rng.normal(size=(h, w))
     random_phase = np.exp(1j * np.angle(np.fft.fft2(white_noise)))
@@ -59,9 +60,10 @@ def generate_spectral(image_lab: np.ndarray, mask: np.ndarray, bg_ring: np.ndarr
         # Fill non-background pixels with the background mean so subtracting it
         # sets them to 0, reducing artificial jumps before windowing.
         centered = np.where(bg_mask, channel - bg_mean, 0.0)
-        amplitude = np.abs(np.fft.fft2(centered * window))
+        spectrum = np.fft.fft2(centered * window)
 
-        synthesized = np.fft.ifft2(amplitude * random_phase).real + bg_mean
+        # Multiplying by a unit-size phase keeps the amplitude and shifts the phase.
+        synthesized = np.fft.ifft2(spectrum * random_phase).real + bg_mean
         output[:, :, c] = _match_histogram(synthesized, bg_vals)
 
     return output

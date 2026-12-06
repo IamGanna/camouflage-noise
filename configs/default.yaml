@@ -1,6 +1,6 @@
 # Paths are relative to the repo root.
 paths:
-  data_dir: data/COD10K
+  data_dir: data/COD10K-v3
   results_dir: results
   sinet_repo: external/SINet-V2
   sinet_weights: external/SINet-V2/snapshot/Net_epoch_best.pth

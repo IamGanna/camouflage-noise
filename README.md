@@ -1,42 +1,110 @@
 # Can Noise Hide Objects from AI?
 **Procedural Camouflage Generation vs. Deep Texture Synthesis**
 
-Term project for 2110431 Introduction to Digital Imaging / 2147329 Digital Image Processings, Chulalongkorn University.
+Term project for 2110431 Introduction to Digital Imaging / 2147329 Digital Image Processing and Vision Systems, Chulalongkorn University. Team of 3.
 
-We fill an object's mask with a camouflage texture built from the surrounding background, then check whether the pretrained camouflaged-object detector **SINet-V2** can still find it. Lower detection = better camouflage.
+## The idea
 
-| Method | Type |
-|---|---|
-| `original` | unmodified image (reference) |
-| `random` | Gaussian noise with background Lab mean/std (baseline) |
-| `spectral` | random-phase noise (Galerne et al. 2011) |
-| `gatys` | VGG-19 Gram-matrix texture synthesis (Gatys et al. 2015) |
+We take a photo from the COD10K dataset and cover the object with a new texture made from its own background. Then we ask a pretrained camouflage detector, **SINet-V2**, to find the object again.
 
-No model is trained.
+If the detector cannot find it, the camouflage worked. **Lower detection = better camouflage.**
+
+The question: can simple, fast noise hide an object as well as a slow deep-learning method?
+
+## The four methods
+
+| Method | What it does | Role |
+|---|---|---|
+| `original` | The unmodified photo (nature's own camouflage) | Reference |
+| `random` | Gaussian noise with the same color mean and spread as the background | Baseline |
+| `spectral` | Random-phase noise: keep the background's FFT amplitude, randomize the phase (Galerne et al. 2011) | Classical method |
+| `gatys` | Texture synthesis with a pretrained VGG-19 network and a Gram-matrix loss (Gatys et al. 2015) | Deep-learning method |
+
+**No model is trained in this project.** SINet-V2 and VGG-19 use their published pretrained weights.
+
+## Pipeline
+
+```
+COD10K image + mask
+  -> preprocess   resize to 352x352, clean mask, RGB -> Lab, take background ring
+  -> generate     build a texture from the background (one of the 4 methods)
+  -> paint        put the texture inside the mask, keep the object's shading, soften edges
+  -> detect       run SINet-V2 (inference only)
+  -> evaluate     IoU, F-measure, MAE, S-measure, E-measure, confusion matrix, runtime
+```
+
+Words you will see:
+- **Lab**: a color space that keeps brightness (L) apart from color (a, b). We work in Lab because it is easier to match colors there.
+- **Background ring**: a thin band of pixels just outside the object. The texture is built from it.
+- **FFT**: Fast Fourier Transform. It splits an image into waves. The amplitude tells "how strong" each wave is, and the phase tells "where" it is.
 
 ## Setup
-```bash
-pip install -r requirements.txt
-git clone <SINet-V2 repo, linked from http://mmcheng.net/cod> external/SINet-V2
-# put the pretrained weights where configs/default.yaml points
-# download COD10K (https://huggingface.co/datasets/nobg/COD10K) into data/COD10K
-```
+
+1. Install the Python packages:
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. Download COD10K-v3 and unzip it into `data/`, so you have `data/COD10K-v3/Test/Image/` and `data/COD10K-v3/Test/GT_Object/`. Only the 2026 camouflaged (`-CAM-`) test images are used.
+   Source: https://huggingface.co/datasets/nobg/COD10K or https://mmcheng.net/cod/
+3. Clone the official SINet-V2 repo (linked from http://mmcheng.net/cod) into `external/SINet-V2/`.
+4. Put the pretrained weights at `external/SINet-V2/snapshot/Net_epoch_best.pth`.
+   All paths are set in [configs/default.yaml](configs/default.yaml).
+
+Do not edit anything inside `data/` or `external/`.
 
 ## Run
-```bash
-python scripts/run_generate.py --config configs/default.yaml --n 5   # smoke test first
-python scripts/run_detect.py   --config configs/default.yaml
-python scripts/run_eval.py     --config configs/default.yaml
-```
-Outputs go to `results/` (images, predictions, `results.csv`, `figures/`). On Colab, use `notebooks/colab_main.ipynb`.
 
-## Layout
+Always test on 5 images first:
+```bash
+python scripts/run_generate.py --config configs/default.yaml --n 5
 ```
-configs/    settings (paths, sizes, seeds)
+Then the full run:
+```bash
+python scripts/run_generate.py --config configs/default.yaml   # makes the camouflaged images
+python scripts/run_detect.py   --config configs/default.yaml   # runs SINet-V2 on them
+python scripts/run_eval.py     --config configs/default.yaml   # metrics, results.csv, figures
+```
+
+**On Colab** (free T4 GPU), use [notebooks/colab_main.ipynb](notebooks/colab_main.ipynb). Save results to Google Drive. Gatys is slow (about 300 steps per image), so the scripts skip images that already exist. If Colab disconnects, just run the script again and it continues where it stopped.
+
+## Outputs
+
+| Path | Content |
+|---|---|
+| `results/<method>/<image_id>.png` | Camouflaged images |
+| `results/pred/<method>/<image_id>.png` | SINet-V2 prediction maps |
+| `results/results.csv` | All metrics, one row per method and image |
+| `results/figures/` | All figures for the slides (300 dpi PNG) |
+
+## Project layout
+
+```
+docs/       plan, literature notes, experiment log, results
+configs/    settings: paths, image size, number of images, Gatys steps
 src/        data, preprocess, generators, paint, detect, metrics, figures
 scripts/    run_generate, run_detect, run_eval
-notebooks/  Colab wrapper
-external/   SINet-V2 (cloned, never edited)
+notebooks/  Colab wrapper (calls src/ and scripts/)
+external/   SINet-V2 (cloned, git-ignored, never edited)
 data/       COD10K (git-ignored)
 results/    outputs (git-ignored)
 ```
+
+## Status
+
+The project skeleton is in place. The functions in `src/` and the three scripts are not written yet.
+
+## For the team and AI helpers
+
+- [docs/plan.md](docs/plan.md): step-by-step project plan and checklist.
+- [CLAUDE.md](CLAUDE.md): full project description, pipeline details and conventions.
+- [AGENTS.MD](AGENTS.MD): rules for AI agents (plan first, no commits, no new dependencies).
+
+## References
+
+- D.-P. Fan et al. *Camouflaged Object Detection.* CVPR 2020. (SINet, COD10K dataset)
+- D.-P. Fan, G.-P. Ji, M.-M. Cheng, L. Shao. *Concealed Object Detection.* IEEE TPAMI 2022. (SINet-V2, our detector)
+- B. Galerne, Y. Gousseau, J.-M. Morel. *Random Phase Textures: Theory and Synthesis.* IEEE TIP 2011. (`spectral`)
+- L. A. Gatys, A. S. Ecker, M. Bethge. *Texture Synthesis Using Convolutional Neural Networks.* NeurIPS 2015. (`gatys`)
+- Q. Zhang et al. *Deep Camouflage Images.* AAAI 2020.
+- Y. Li et al. *Location-Free Camouflage Generation Network.* arXiv 2022.
+- X.-J. Luo et al. *CamDiff: Camouflage Image Augmentation via Diffusion Model.* arXiv 2023.

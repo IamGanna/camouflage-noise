@@ -7,6 +7,8 @@ Record of runs, smoke tests, and design decisions for "Can Noise Hide Objects fr
 - **Spectral generator (Step 9):** Share one Hermitian-symmetric random phase across all three Lab channels (`L`, `a`, `b`) per Galerne et al. (2011) so cross-channel colour-luminance correlation is preserved. Non-`bg_ring` pixels are filled with the background channel mean before applying the 2D Hann window and FFT, then histogram-matched back to `bg_ring`.
 - **Gatys generator (Step 14):** Use frozen pretrained `torchvision` VGG-19 up to `relu5_1` with `AvgPool2d` in place of `MaxPool2d` (Gatys et al. 2015), masked target Gram matrices computed over `bg_ring`, and `Adam` optimization (`lr=0.04`, `256x256`, `300` steps) with `[0, 1]` RGB clamping and background-mean/std noise initialization. Enable `torch.backends.cudnn.deterministic = True` and `benchmark = False` so fixed seeds produce exact reproducible outputs on CUDA.
 
+- Part A (Steps 5, 6, 10, 11): data layout is the official COD10K-v3 zip: `data/COD10K-v3/Test/Image/*.jpg` + `Test/GT_Object/*.png`. Only `-CAM-` images are used (2026 of the 4000 test images); the 1974 `-NonCAM-` images are not camouflage scenes. SINet-V2 note for `detect.py`: build `Network(imagenet_pretrained=False)`, because `True` loads the backbone from a hard-coded path on the authors' machine; `Net_epoch_best.pth` already contains the backbone. Lab uses skimage ranges (L 0 to 100, a/b about -128 to 127) to match the gatys generator. Mask cleaning uses a 5x5 round kernel (open, close, flood-fill holes) and keeps the original mask if cleaning erases it. The background ring is 20 px wide and falls back to the whole non-object area below 1000 px (about 1% of the image). Painting blurs the shading map with sigma 5 px so it keeps the 3D light and shadow but not the object's own fine pattern. Generation time per image goes to `results/runtime.csv`.
+
 ## Runs
 
 ### 2026-12-05 — Step 9 smoke test (synthetic 352x352 Lab scenes)
@@ -23,3 +25,16 @@ Record of runs, smoke tests, and design decisions for "Can Noise Hide Objects fr
   - Image 0 (including VGG-19 model load): `12.79 s`
   - Images 1–4 (steady-state): `9.28 s`, `9.29 s`, `9.28 s`, `9.29 s` (mean `9.29 s` per image)
   - Estimated runtime for 200 images (Step 16) on GTX 1060 6GB: ~`31.0 min` (likely faster on Colab T4 GPU).
+
+### 2026-12-05 - Part A smoke test (5 synthetic COD10K-style images, 640x480)
+- Code: `src/data.py`, `src/preprocess.py`, `src/paint.py`, `scripts/run_generate.py`
+- Environment: local CPU, NumPy 2.5.1, scikit-image 0.26.0 (gatys left out: no torch on this machine)
+- Result: 5 images saved for original, random and spectral. A second run skipped all of them. Asserts passed: mask stays 0/1, speck removed, hole filled, tiny object kept, ring never overlaps the mask, ring fallback works, Lab round trip error < 1e-3, background unchanged after painting.
+- Runtime: random about 0.06 to 0.10 s, spectral about 0.13 to 0.16 s per image (includes painting).
+- Problem found: spectral output has every Lab channel strongly correlated (about +0.83) while the background is not (-0.56, 0.53, -0.64), giving wrong colours. Cause: the same random phase replaces each channel's phase. Adding the random phase to each channel's own phase (Galerne et al. 2011) restores the background correlations (-0.55, 0.53, -0.64). Fixed on 2026-12-06 in `generate_spectral`: the random phase is now multiplied onto each channel's full spectrum. Recheck on all 5 images: output correlations match the background within 0.08, output stays real (imaginary part about 1e-16 of the real part), and the spectral object is almost invisible in the montage.
+
+### 2026-12-06 - First run on real COD10K (5 images)
+- Code: `scripts/run_generate.py` with methods original, random, spectral (gatys left out: no torch on this machine)
+- Data: `data/COD10K-v3`, 2026 `-CAM-` test images found, subset of 5 (Cat-1394, Caterpillar-1567, Spider-2630, Bird-3236, Mantis-4281)
+- Runtime: random about 0.05 s, spectral about 0.11 s per image (including painting)
+- Result: all 15 images saved. Visual check: the object's own pattern (e.g. the caterpillar's orange spots) is gone; spectral blends into the background better than random. skimage prints a harmless warning when a few Lab values fall outside the RGB range; they are clipped.

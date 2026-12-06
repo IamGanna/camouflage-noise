@@ -33,7 +33,7 @@ Write the names here: A = ______, B = ______, C = ______
 ## Phase 0: Setup (everyone)
 
 - [ ] **Step 1. Download the data.**
-  Put the COD10K test set (images and masks) into `data/COD10K/`.
+  Unzip COD10K-v3 into `data/`, so you have `data/COD10K-v3/Test/Image/` and `data/COD10K-v3/Test/GT_Object/`.
   Source: https://huggingface.co/datasets/nobg/COD10K or https://mmcheng.net/cod/
 
 - [ ] **Step 2. Get the detector.**
@@ -52,7 +52,7 @@ Write the names here: A = ______, B = ______, C = ______
 
 ## Phase 1: Building blocks (A, B and C work at the same time)
 
-- [ ] **Step 5. Data loading (A)** in [src/data.py](../src/data.py)
+- [x] **Step 5. Data loading (A)** in [src/data.py](../src/data.py)
   - `list_images`: list all image ids in the test set.
   - `select_subset`: pick `n` ids with a fixed seed, so everyone gets the same subset.
   - `load_pair`: return the image as RGB float32 in [0, 1] and the mask as uint8 {0, 1}.
@@ -60,7 +60,7 @@ Write the names here: A = ______, B = ______, C = ______
 
   Done when: loading 5 pairs prints the right shapes and dtypes.
 
-- [ ] **Step 6. Preprocessing (A)** in [src/preprocess.py](../src/preprocess.py)
+- [x] **Step 6. Preprocessing (A)** in [src/preprocess.py](../src/preprocess.py)
   - `resize`: image and mask to 352x352 (use nearest-neighbour for the mask so it stays 0/1).
   - `clean_mask`: morphological open and close, then fill holes.
   - `rgb_to_lab` / `lab_to_rgb`: clip Lab values to valid ranges before going back to RGB.
@@ -91,13 +91,13 @@ Write the names here: A = ______, B = ______, C = ______
 
 ## Phase 2: Connect everything
 
-- [ ] **Step 10. Painting (A)** in [src/paint.py](../src/paint.py)
+- [x] **Step 10. Painting (A)** in [src/paint.py](../src/paint.py)
   - `feather`: soften the mask edge by a few pixels.
   - `paint`: put the texture inside the mask, multiply by the object's normalized brightness to keep its 3D shading.
 
   Done when: a painted image looks natural at the edges and the object still has light and shadow.
 
-- [ ] **Step 11. Generate script (A)** in [scripts/run_generate.py](../scripts/run_generate.py)
+- [x] **Step 11. Generate script (A)** in [scripts/run_generate.py](../scripts/run_generate.py)
   For each image (`seed = image_index`) and each method: preprocess, generate, paint, save to `results/<method>/<image_id>.png`. Skip files that already exist.
 
   Done when: `python scripts/run_generate.py --n 5` makes 5 images for each method.
