@@ -51,3 +51,11 @@ Record of runs, smoke tests, and design decisions for "Can Noise Hide Objects fr
 - Fix in `src/data.py`: shuffle all 2026 ids once with seed 0 and take the first `n`, without sorting. A smaller `n` is now always the start of a bigger one (checked with asserts for 5, 200, 300): `--n 5` uses the first 5 real images, gatys uses the first 200, and each image keeps the same position (= seed) in every run.
 - The image order changed, so the old results do not match their seeds anymore: `results/` was deleted and generated again.
 - Other scripts (detect, eval) should take their image list from `select_subset(list_images(data_dir), n_images)`, not from the folder contents.
+
+### 2026-12-06 - Full generation run on Colab T4 (Steps 15 and 16)
+- Command: `python scripts/run_generate.py --config configs/default.yaml` (after the subset fix, on an empty `results/`)
+- Output: 300 images for original, random, spectral; gatys on the first 200 of the same subset. Saved in `My Drive/camouflage/results/` with `runtime.csv`.
+- Visual notes for the analysis slide:
+  - Success: thin objects on busy texture (pipefish on coral, pipefish on rock) almost vanish with spectral and gatys.
+  - Failure: octopus in front of open water. The background ring also covers the blue water, so spectral and gatys paint bright cyan patches on the octopus, which makes it stand out more than the original.
+  - Random always looks like grey-ish speckle noise and keeps the object outline visible.

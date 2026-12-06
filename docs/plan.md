@@ -123,8 +123,8 @@ Write the names here: A = ______, B = ______, C = ______
 
 ## Phase 4: Full runs
 
-- [ ] **Step 15.** Run `run_generate.py` for `original`, `random`, `spectral` on all ~300 images.
-- [ ] **Step 16.** Run Gatys on 200 images. If Colab disconnects, run again. Finished images are skipped.
+- [x] **Step 15.** Run `run_generate.py` for `original`, `random`, `spectral` on all ~300 images.
+- [x] **Step 16.** Run Gatys on 200 images. If Colab disconnects, run again. Finished images are skipped.
 - [ ] **Step 17.** Run `run_detect.py` and `run_eval.py` on everything. Check `results/results.csv` has a row for every method and image.
 
 ---
