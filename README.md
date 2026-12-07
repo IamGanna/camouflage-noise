@@ -54,9 +54,11 @@ Do not edit anything inside `data/` or `external/`.
 
 ## Run
 
-Always test on 5 images first:
+Start with a five-image smoke test.
+
 ```bash
 python scripts/run_generate.py --config configs/default.yaml --n 5
+python scripts/run_detect.py   --config configs/default.yaml --n 5
 ```
 Then the full run:
 ```bash
@@ -65,7 +67,7 @@ python scripts/run_detect.py   --config configs/default.yaml   # runs SINet-V2 o
 python scripts/run_eval.py     --config configs/default.yaml   # metrics, results.csv, figures
 ```
 
-**On Colab** (free T4 GPU), use [notebooks/colab_main.ipynb](notebooks/colab_main.ipynb). Save results to Google Drive. Gatys is slow (about 300 steps per image), so the scripts skip images that already exist. If Colab disconnects, just run the script again and it continues where it stopped.
+**On Colab** (free T4 GPU), use [notebooks/colab_main.ipynb](notebooks/colab_main.ipynb). Save results to Google Drive. Gatys is slow (about 300 steps per image), so generation skips images that already exist. Rerunning detection refreshes the prediction maps for the selected images.
 
 ## Outputs
 
