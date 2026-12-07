@@ -105,7 +105,7 @@ Write the names here: A = ______, B = ______, C = ______
 - [x] **Step 12. Detect script (C)** in [scripts/run_detect.py](../scripts/run_detect.py)
   Load the model once and predict each generated image in the selected subset. Save the scores as 16-bit grayscale PNGs at `results/pred/<method>/<image_id>.png`. Read the full bit depth and divide by `65535` to recover the scores.
 
-- [ ] **Step 13. Eval script (C)** in [scripts/run_eval.py](../scripts/run_eval.py)
+- [x] **Step 13. Eval script (C)** in [scripts/run_eval.py](../scripts/run_eval.py)
   Compute metrics at ground-truth resolution. Threshold at 0.5 for IoU, F-measure and the confusion matrix. Use the raw map for MAE, S-measure and E-measure. Write `results/results.csv` (one row per method and image, with runtime).
 
   Done when: generate -> detect -> eval runs on 5 images with no errors. **This is the key milestone.**

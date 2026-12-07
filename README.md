@@ -59,12 +59,13 @@ Start with a five-image smoke test.
 ```bash
 python scripts/run_generate.py --config configs/default.yaml --n 5
 python scripts/run_detect.py   --config configs/default.yaml --n 5
+python scripts/run_eval.py     --config configs/default.yaml --n 5
 ```
 Then the full run:
 ```bash
 python scripts/run_generate.py --config configs/default.yaml   # makes the camouflaged images
 python scripts/run_detect.py   --config configs/default.yaml   # runs SINet-V2 on them
-python scripts/run_eval.py     --config configs/default.yaml   # metrics, results.csv, figures
+python scripts/run_eval.py     --config configs/default.yaml   # writes the metrics CSV
 ```
 
 **On Colab** (free T4 GPU), use [notebooks/colab_main.ipynb](notebooks/colab_main.ipynb). Save results to Google Drive. Gatys is slow (about 300 steps per image), so generation skips images that already exist. Rerunning detection refreshes the prediction maps for the selected images.
