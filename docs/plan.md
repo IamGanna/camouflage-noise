@@ -69,7 +69,7 @@ Write the names here: A = ______, B = ______, C = ______
 
   Done when: RGB -> Lab -> RGB gives back the same image (tiny error only).
 
-- [ ] **Step 7. Detector wrapper (C)** in [src/detect.py](../src/detect.py)
+- [x] **Step 7. Detector wrapper (C)** in [src/detect.py](../src/detect.py)
   - `load_model`: import the network from `external/SINet-V2` (do not edit it) and load the weights.
   - `predict`: return a 352x352 probability map in [0, 1].
 

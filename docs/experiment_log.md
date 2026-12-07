@@ -59,3 +59,11 @@ Record of runs, smoke tests, and design decisions for "Can Noise Hide Objects fr
   - Success: thin objects on busy texture (pipefish on coral, pipefish on rock) almost vanish with spectral and gatys.
   - Failure: octopus in front of open water. The background ring also covers the blue water, so spectral and gatys paint bright cyan patches on the octopus, which makes it stand out more than the original.
   - Random always looks like grey-ish speckle noise and keeps the object outline visible.
+
+### 2026-12-07 — SINet-V2 detector check on Colab T4 (Step 7)
+
+- Code: `src/detect.py`. Used the official SINet-V2 revision `5b9844c94d10a03b815c7c7039c194166a9a8ba3` and its published `Net_epoch_best.pth` checkpoint (SHA-256 `460188b602f2b88951918006255a70df829a55512386d8ae74f84423881ddbbb`).
+- Data: the official public COD10K test archive, staged in Colab runtime storage. The first five of its 2,026 paired camouflaged test images matched the seed-0 subset in the generation run.
+- Official demo: ran on the toad image with OpenCV saving in a temporary copy of the demo. On the same 352 × 352 grid, the wrapper's scores matched the demo exactly after applying the demo's per-image display scaling for the comparison. The wrapper returns the original sigmoid scores for later evaluation.
+- All five predictions were finite 352 × 352 float32 maps in [0, 1]. IoU (mask overlap) at a score cutoff of 0.5 on that grid was 0.9046 for Toad-4968, 0.8612 for Owlfly-4674, 0.7713 for Leopard-2068, 0.7185 for Lizard-2142, and 0.7180 for GhostPipefish-322.
+- Three wrapper checks passed in Colab. They covered missing weights, strict checkpoint loading on CPU and CUDA, and score maps from a rectangular RGB input on both devices.
