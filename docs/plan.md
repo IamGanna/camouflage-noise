@@ -75,7 +75,7 @@ Write the names here: A = ______, B = ______, C = ______
 
   Done when: the map for an original COD10K image looks like its ground-truth mask.
 
-- [ ] **Step 8. Metrics (C)** in [src/metrics.py](../src/metrics.py)
+- [x] **Step 8. Metrics (C)** in [src/metrics.py](../src/metrics.py)
   - `iou`, `f_measure` (beta^2 = 0.3), `mae`, `s_measure`, `e_measure`, `confusion` (TP, FP, FN, TN).
 
   Done when: a small test with asserts passes: a perfect prediction gives IoU = 1 and MAE = 0, an all-zero prediction gives IoU = 0.

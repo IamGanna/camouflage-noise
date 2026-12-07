@@ -67,3 +67,11 @@ Record of runs, smoke tests, and design decisions for "Can Noise Hide Objects fr
 - Official demo: ran on the toad image with OpenCV saving in a temporary copy of the demo. On the same 352 × 352 grid, the wrapper's scores matched the demo exactly after applying the demo's per-image display scaling for the comparison. The wrapper returns the original sigmoid scores for later evaluation.
 - All five predictions were finite 352 × 352 float32 maps in [0, 1]. IoU (mask overlap) at a score cutoff of 0.5 on that grid was 0.9046 for Toad-4968, 0.8612 for Owlfly-4674, 0.7713 for Leopard-2068, 0.7185 for Lizard-2142, and 0.7180 for GhostPipefish-322.
 - Three wrapper checks passed in Colab. They covered missing weights, strict checkpoint loading on CPU and CUDA, and score maps from a rectangular RGB input on both devices.
+
+### 2026-12-07 — Metric checks on CPU (Step 8)
+
+- Implemented IoU, F-measure with `beta2=0.3`, confusion counts, MAE, S-measure, and adaptive E-measure in `src/metrics.py`.
+- Adaptive E-measure labels pixels at or above `min(2 * mean(scores), 1)` as foreground. It uses the [PySODMetrics convention](https://github.com/lartpang/PySODMetrics/blob/main/py_sod_metrics/sod_metrics.py), which divides by the pixel count minus one. Scores can exceed 1, especially for small masks. For a single pixel, the divisor is 1. MAE, S-measure, and adaptive E-measure use float64 calculations on the original scores without rescaling them per image.
+- IoU returns 1 if both masks are all background. F-measure returns 0 when no object pixels match.
+- Seven checks passed with NumPy 2.4.2. They covered the perfect and missed-object cases, hand-counted confusion counts and F-measure, raw scores, uniform masks, single pixels, and invalid inputs. S-measure and adaptive E-measure matched PySODMetrics to within `1e-12` on 42 synthetic pairs using float64 scores without normalization and masks with at least two pixels.
+- After review, ten checks passed. The added checks cover rejection of nonbinary masks, float64 rounding at the adaptive cutoff, and the two-pixel E-measure maximum of 2. Step 13 supplies the binary prediction by applying its `0.5` cutoff.
