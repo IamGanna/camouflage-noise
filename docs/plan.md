@@ -125,13 +125,13 @@ Write the names here: A = ______, B = ______, C = ______
 
 - [x] **Step 15.** Run `run_generate.py` for `original`, `random`, `spectral` on all ~300 images.
 - [x] **Step 16.** Run Gatys on 200 images. If Colab disconnects, run again. Finished images are skipped.
-- [ ] **Step 17.** Run `run_detect.py` and `run_eval.py` on everything. Check `results/results.csv` has a row for every method and image.
+- [x] **Step 17.** Run `run_detect.py` and `run_eval.py` on everything. Check `results/results.csv` has a row for every method and image.
 
 ---
 
 ## Phase 5: Figures and slides
 
-- [ ] **Step 18. Figures (C)** in [src/figures.py](../src/figures.py), saved to `results/figures/` at 300 dpi, same color per method everywhere.
+- [x] **Step 18. Figures (C)** in [src/figures.py](../src/figures.py), saved to `results/figures/` at 300 dpi, same color per method everywhere.
 
   | Rubric item | Figure |
   |---|---|
@@ -139,9 +139,9 @@ Write the names here: A = ______, B = ______, C = ______
   | 3. Preprocessing | before/after for each step on one image |
   | 4. Pipeline | pipeline diagram + one image at every stage |
   | 5. Experiments | metric bar chart + one confusion matrix per method |
-  | 6. Analysis | 3 success + 3 failure grids: original / random / spectral / gatys, each with SINet overlay |
+  | 6. Analysis | Two grids with 3 success and 3 failure examples across all four methods, each with a SINet overlay. Step 19 supplies the image IDs. |
 
-- [ ] **Step 19. Pick cases.** For each method, take the 3 lowest-IoU images (success: camouflage worked) and the 3 highest-IoU images (failure). Make the grids.
+- [ ] **Step 19. Pick cases.** Use only images with an evaluation row for every method in the grid (200 images with the default config). For each method, rank these images by IoU and use the 3 lowest and 3 highest for success and failure examples. Make the grids.
 - [ ] **Step 20. Slides and write-up (everyone).**
   - Literature slide: from [literature.md](literature.md) (can be written any time, start early).
   - Results: fill in [results.md](results.md). Which method hides objects best, and how fast is each one?
